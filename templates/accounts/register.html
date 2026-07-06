@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — София{% endblock %}
+{% block content %}
+<section class="account-page">
+    <div class="container">
+        <div class="account-layout">
+            <div class="account-intro">
+                <span class="chapter-label">НОВЫЙ АККАУНТ</span>
+                <h1>Начнём с простого.</h1>
+                <p>Создайте профиль, чтобы сохранять адрес и видеть историю заказов.</p>
+            </div>
+            <div class="account-form-panel">
+                <form method="post" class="editorial-form">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button>Зарегистрироваться</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

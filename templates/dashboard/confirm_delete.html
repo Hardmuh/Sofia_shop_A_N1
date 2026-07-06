@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Удаление{% endblock %}
+{% block dashboard_content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h1 class="h3">Удалить «{{ object }}»?</h1>
+        <p>Действие нельзя отменить.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn btn-danger">Удалить</button>
+            <a class="btn btn-outline-secondary" href="{% url back_url %}">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

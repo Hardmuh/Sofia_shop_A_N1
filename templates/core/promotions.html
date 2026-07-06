@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Сезонные цены — София{% endblock %}
+{% block content %}
+<section class="promo-editorial-hero">
+    <div class="container">
+        <div class="promo-hero-grid">
+            <div>
+                <span class="chapter-label">СПЕЦИАЛЬНЫЙ РАЗДЕЛ</span>
+                <h1>Сезонные<br><em>цены</em></h1>
+            </div>
+            <p>Здесь появляются товары, у которых старая цена выше текущей. Раздел обновляется автоматически.</p>
+        </div>
+    </div>
+</section>
+
+<section class="container promo-products-section">
+    <div class="editorial-heading">
+        <div><span>АКТУАЛЬНО СЕЙЧАС</span><h2>Выберите выгоднее</h2></div>
+        <div class="count-note">{{ products|length }} предложений</div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        {% for product in products %}
+            {% include "includes/product_card.html" %}
+        {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <h3>Сезонных цен пока нет</h3>
+                    <p>Заполните старую цену товара — предложение появится здесь автоматически.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

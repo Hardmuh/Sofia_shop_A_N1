@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Мои заказы — София{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Мои заказы</h1>
+    {% for order in orders %}
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <h2 class="h5">Заказ №{{ order.id }}</h2>
+                    <span class="badge text-bg-success">{{ order.get_status_display }}</span>
+                </div>
+                <div class="text-secondary mb-3">
+                    {{ order.created_at|date:"d.m.Y H:i" }} · {{ order.get_delivery_method_display }} · {{ order.get_payment_method_display }} · {{ order.get_payment_status_display }}
+                    {% if order.address %} · {{ order.address }}{% endif %}
+                </div>
+                {% for item in order.items.all %}
+                    <div>{{ item.product.name }} × {{ item.quantity }} — {{ item.get_cost }} €</div>
+                {% endfor %}
+                <strong class="d-block mt-3">Итого: {{ order.get_total_price }} €</strong>
+                {% if order.can_pay_online %}<a class="btn btn-sm btn-dark mt-3" href="{{ order.payment_confirmation_url }}">Оплатить заказ</a>{% endif %}
+            </div>
+        </div>
+    {% empty %}
+        <div class="alert alert-info">У вас ещё нет заказов.</div>
+    {% endfor %}
+</div>
+{% endblock %}

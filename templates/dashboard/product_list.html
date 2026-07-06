@@ -1,0 +1,94 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Товары — панель{% endblock %}
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
+    <div>
+        <h1 class="mb-1">Товары</h1>
+        <p class="dashboard-muted mb-0">Поиск, фильтрация и быстрая сортировка товаров.</p>
+    </div>
+    <a class="btn btn-success" href="{% url 'dashboard:product_create' %}">Добавить товар</a>
+</div>
+
+<form class="dashboard-filter-panel" method="get">
+    <div class="dashboard-filter-grid dashboard-filter-grid-products">
+        <div class="filter-field filter-field-wide">
+            <label for="product-q">Поиск</label>
+            <input id="product-q" type="search" name="q" value="{{ filters.q }}" placeholder="Название, slug, описание">
+        </div>
+        <div class="filter-field">
+            <label for="product-category">Категория</label>
+            <select id="product-category" name="category">
+                <option value="">Все категории</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if filters.category == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="product-status">Статус</label>
+            <select id="product-status" name="status">
+                <option value="">Все</option>
+                <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Активные</option>
+                <option value="inactive" {% if filters.status == 'inactive' %}selected{% endif %}>Скрытые</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="product-stock">Остаток</label>
+            <select id="product-stock" name="stock">
+                <option value="">Любой</option>
+                <option value="in_stock" {% if filters.stock == 'in_stock' %}selected{% endif %}>В наличии</option>
+                <option value="out_of_stock" {% if filters.stock == 'out_of_stock' %}selected{% endif %}>Нет в наличии</option>
+                <option value="low_stock" {% if filters.stock == 'low_stock' %}selected{% endif %}>Мало, до 5</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="product-featured">Популярный</label>
+            <select id="product-featured" name="featured">
+                <option value="">Все</option>
+                <option value="yes" {% if filters.featured == 'yes' %}selected{% endif %}>Да</option>
+                <option value="no" {% if filters.featured == 'no' %}selected{% endif %}>Нет</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="product-sort">Сортировка</label>
+            <select id="product-sort" name="sort">
+                <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+                <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Сначала старые</option>
+                <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>По названию</option>
+                <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Цена ↑</option>
+                <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Цена ↓</option>
+                <option value="stock_asc" {% if filters.sort == 'stock_asc' %}selected{% endif %}>Остаток ↑</option>
+                <option value="stock_desc" {% if filters.sort == 'stock_desc' %}selected{% endif %}>Остаток ↓</option>
+            </select>
+        </div>
+    </div>
+    <div class="dashboard-filter-actions">
+        <button class="btn btn-dark" type="submit">Применить</button>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:product_list' %}">Сбросить</a>
+        <span class="dashboard-results-count">Найдено: {{ products|length }}</span>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table bg-white align-middle dashboard-table">
+    <thead><tr><th>Фото</th><th>Название</th><th>Категория</th><th>Цена</th><th>Остаток</th><th>Активен</th><th>Популярный</th><th></th></tr></thead>
+    <tbody>
+    {% for product in products %}
+        <tr>
+            <td>{% if product.main_image %}<img src="{{ product.main_image.url }}" alt="{{ product.name }}" style="width:64px;height:50px;object-fit:cover;border-radius:8px">{% else %}—{% endif %}</td>
+            <td>{{ product.name }}</td>
+            <td>{{ product.category }}</td>
+            <td>{{ product.price }} €</td>
+            <td>{{ product.stock }}</td>
+            <td>{{ product.is_active|yesno:"Да,Нет" }}</td>
+            <td>{{ product.is_featured|yesno:"Да,Нет" }}</td>
+            <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:product_update' product.id %}">Изменить</a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'dashboard:product_delete' product.id %}">Удалить</a>
+            </td>
+        </tr>
+    {% empty %}<tr><td colspan="8">Товары не найдены.</td></tr>{% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

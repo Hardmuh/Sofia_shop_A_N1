@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Корзина — София{% endblock %}
+{% block content %}
+<section class="cart-editorial-header">
+    <div class="container">
+        <span class="chapter-label">ПОКУПКА</span>
+        <h1>Корзина</h1>
+    </div>
+</section>
+
+<section class="container cart-editorial-page">
+    {% if cart|length %}
+        <div class="cart-editorial-grid" data-cart-page>
+            <div class="cart-list">
+                {% for item in cart %}
+                    <article class="cart-line" data-cart-line="{{ item.product.id }}">
+                        <img src="{{ item.product.main_image.url }}" alt="{{ item.product.name }}">
+                        <div>
+                            <span>{{ item.product.category.name }}</span>
+                            <h2>{{ item.product.name }}</h2>
+                            <strong>{{ item.price }} €</strong>
+                        </div>
+                        <div class="cart-qty-stepper js-cart-stepper"
+                             data-url="{% url 'cart:update' item.product.id %}"
+                             data-stock="{{ item.product.stock }}">
+                            <button type="button" data-cart-minus aria-label="Уменьшить количество">−</button>
+                            <input type="number" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}" data-cart-qty>
+                            <button type="button" data-cart-plus aria-label="Увеличить количество">+</button>
+                        </div>
+                        <div class="cart-total" data-line-total>{{ item.total_price }} €</div>
+                        <form action="{% url 'cart:remove' item.product.id %}" method="post">
+                            {% csrf_token %}
+                            <button class="remove-line" title="Удалить"><i class="bi bi-x-lg"></i></button>
+                        </form>
+                    </article>
+                {% endfor %}
+            </div>
+
+            <aside class="cart-summary-editorial">
+                <span>ИТОГ</span>
+                <div><small>Товаров</small><strong data-cart-summary-count>{{ cart|length }}</strong></div>
+                <div><small>К оплате</small><strong data-cart-summary-total>{{ cart.get_total_price }} €</strong></div>
+                <a href="{% url 'orders:checkout' %}">Оформить заказ <i class="bi bi-arrow-right"></i></a>
+            </aside>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>Корзина пуста</h2>
+            <p>Добавьте товары из каталога.</p>
+            <a href="{% url 'catalog:product_list' %}">Перейти в каталог</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

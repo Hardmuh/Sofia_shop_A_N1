@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}София — продуктовый дом{% endblock %}
+{% block content %}
+<section class="editorial-hero">
+    <div class="container">
+        <div class="hero-grid">
+            <div class="hero-copy-block">
+                <div class="chapter-label">01 / ГЛАВНАЯ</div>
+                <h1>Еда, которую выбирают <em>каждый день</em></h1>
+                <p>
+                    Привычные продукты, аккуратный каталог и честные цены.
+                    Без лишнего шума — только то, что действительно нужно.
+                </p>
+                <div class="hero-actions">
+                    <a class="solid-button" href="{% url 'catalog:product_list' %}">Открыть каталог</a>
+                    <a class="text-arrow" href="{% url 'core:promotions' %}">Смотреть сезонные цены <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <div class="hero-visual-block">
+                <div class="hero-image-frame">
+                    <div class="hero-food">🥖</div>
+                    <div class="hero-round-note">
+                        <span>свежее</span>
+                        <strong>каждый<br>день</strong>
+                    </div>
+                </div>
+                <div class="hero-caption">Простой выбор. Понятная покупка.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="category-section">
+    <div class="container">
+        <div class="editorial-heading">
+            <div>
+                <span>КАТЕГОРИИ</span>
+                <h2>С чего начнём?</h2>
+            </div>
+            <p>Выберите раздел — внутри только актуальные товары и понятные цены.</p>
+        </div>
+
+        <div class="category-editorial-grid">
+            {% for category in categories %}
+                <a class="category-editorial-card" href="{{ category.get_absolute_url }}">
+                    <div class="category-index">0{{ forloop.counter }}</div>
+                    <div class="category-picture">
+                        {% if category.image %}
+                            <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                        {% else %}
+                            <span>🥬</span>
+                        {% endif %}
+                    </div>
+                    <div class="category-info">
+                        <h3>{{ category.name }}</h3>
+                        <span>Перейти <i class="bi bi-arrow-up-right"></i></span>
+                    </div>
+                </a>
+            {% empty %}
+                <div class="empty-state">Добавьте категории через панель управления.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if sale_products %}
+<section class="seasonal-section">
+    <div class="container">
+        <div class="seasonal-grid">
+            <div class="seasonal-intro">
+                <span>СЕЗОННЫЙ ВЫБОР</span>
+                <h2>Цена ниже.<br>Качество прежнее.</h2>
+                <a href="{% url 'core:promotions' %}">Все предложения <i class="bi bi-arrow-right"></i></a>
+            </div>
+
+            <div class="seasonal-products">
+                {% for product in sale_products %}
+                    {% include "includes/product_card.html" %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="featured-section">
+    <div class="container">
+        <div class="editorial-heading">
+            <div>
+                <span>ПОПУЛЯРНОЕ</span>
+                <h2>Берут чаще всего</h2>
+            </div>
+            <a class="text-arrow" href="{% url 'catalog:product_list' %}">Смотреть весь каталог <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+            {% for product in featured_products %}
+                {% include "includes/product_card.html" %}
+            {% empty %}
+                <div class="empty-state">Отметьте товары как популярные.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="manifesto-section">
+    <div class="container">
+        <div class="manifesto-grid">
+            <div class="manifesto-number">03</div>
+            <div>
+                <span>НАШ ПРИНЦИП</span>
+                <h2>Магазин должен помогать выбирать, а не отвлекать.</h2>
+            </div>
+            <div class="manifesto-copy">
+                <p>Поэтому у нас простой каталог, заметные цены, реальные остатки и личный кабинет без лишних шагов.</p>
+                <a href="{% url 'core:about' %}">Подробнее о магазине</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

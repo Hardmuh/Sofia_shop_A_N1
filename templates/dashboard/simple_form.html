@@ -1,0 +1,20 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block dashboard_content %}
+<h1 class="mb-4">{{ title }}</h1>
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if form.instance.image %}
+                <div class="dashboard-current-preview mb-3">
+                    <span>Текущее фото</span>
+                    <img src="{{ form.instance.image.url }}" alt="{{ form.instance.name }}">
+                </div>
+            {% endif %}
+            {{ form.as_p }}
+            <button class="btn btn-success">Сохранить</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

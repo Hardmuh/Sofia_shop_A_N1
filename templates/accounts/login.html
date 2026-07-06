@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Вход — София{% endblock %}
+{% block content %}
+<section class="account-page">
+    <div class="container">
+        <div class="account-layout">
+            <div class="account-intro">
+                <span class="chapter-label">ЛИЧНЫЙ КАБИНЕТ</span>
+                <h1>С возвращением.</h1>
+                <p>Войдите, чтобы продолжить покупки и посмотреть свои заказы.</p>
+            </div>
+            <div class="account-form-panel">
+                <form method="post" class="editorial-form">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button>Войти</button>
+                </form>
+                <p>Нет аккаунта? <a href="{% url 'accounts:register' %}">Создать</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

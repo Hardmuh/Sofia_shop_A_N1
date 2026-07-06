@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — София{% endblock %}
+{% block content %}
+<div class="container product-page">
+    <div class="product-layout">
+        <div class="product-gallery-column">
+            <div class="main-product-photo">
+                <img id="mainProductImage" src="{{ product.main_image.url }}" alt="{{ product.name }}">
+                {% if product.old_price %}<span class="sale-ribbon">СЕЗОННАЯ ЦЕНА</span>{% endif %}
+            </div>
+
+            <div class="thumb-row">
+                <button class="thumb active" data-src="{{ product.main_image.url }}">
+                    <img src="{{ product.main_image.url }}" alt="{{ product.name }}">
+                </button>
+                {% for image in product.images.all %}
+                    <button class="thumb" data-src="{{ image.image.url }}">
+                        <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}">
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="product-info-column">
+            <div class="chapter-label">ТОВАР / {{ product.category.name|upper }}</div>
+            <h1>{{ product.name }}</h1>
+
+            <div class="editorial-price">
+                <strong>{{ product.price }} €</strong>
+                {% if product.old_price %}<del>{{ product.old_price }} €</del>{% endif %}
+                <span>за {{ product.unit }}</span>
+            </div>
+
+            <div class="product-rule"></div>
+            <div class="product-description">{{ product.description|linebreaks }}</div>
+
+            <div class="product-facts product-stock-row">
+                <div class="product-fact product-fact-availability">
+                    <span>Наличие</span>
+                    <strong>{% if product.is_in_stock %}Есть в наличии{% else %}Нет в наличии{% endif %}</strong>
+                </div>
+                <div class="product-fact product-fact-stock">
+                    <span>Остаток</span>
+                    <strong>{{ product.stock }} {{ product.unit }}</strong>
+                </div>
+            </div>
+
+            {% if product.is_in_stock %}
+                <form class="editorial-cart-form" action="{% url 'cart:add' product.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="number" name="quantity" min="1" max="{{ product.stock }}" value="1">
+                    <input type="hidden" name="next" value="{% url 'cart:detail' %}">
+                    <button>Добавить в корзину <i class="bi bi-arrow-right"></i></button>
+                </form>
+            {% endif %}
+
+            <div class="product-note">
+                <i class="bi bi-info-circle"></i>
+                <p>Фотографии помогают оценить товар, но упаковка может незначительно отличаться.</p>
+            </div>
+        </div>
+    </div>
+
+    {% if related_products %}
+        <section class="related-editorial">
+            <div class="editorial-heading">
+                <div><span>РЯДОМ НА ПОЛКЕ</span><h2>Похожие товары</h2></div>
+            </div>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+                {% for product in related_products %}
+                    {% include "includes/product_card.html" %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+
+<script>
+document.querySelectorAll(".thumb").forEach((button) => {
+    button.addEventListener("click", () => {
+        document.getElementById("mainProductImage").src = button.dataset.src;
+        document.querySelectorAll(".thumb").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+    });
+});
+</script>
+{% endblock %}

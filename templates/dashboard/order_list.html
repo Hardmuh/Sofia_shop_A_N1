@@ -1,0 +1,96 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Заказы — панель{% endblock %}
+{% block dashboard_content %}
+<div class="mb-4">
+    <h1 class="mb-1">Заказы</h1>
+    <p class="dashboard-muted mb-0">Фильтры по покупателю, статусу, доставке, оплате и дате.</p>
+</div>
+
+<form class="dashboard-filter-panel" method="get">
+    <div class="dashboard-filter-grid dashboard-filter-grid-orders">
+        <div class="filter-field filter-field-wide">
+            <label for="order-q">Поиск</label>
+            <input id="order-q" type="search" name="q" value="{{ filters.q }}" placeholder="№, имя, телефон, email, адрес">
+        </div>
+        <div class="filter-field">
+            <label for="order-status">Статус</label>
+            <select id="order-status" name="status">
+                <option value="">Все статусы</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="order-delivery">Доставка</label>
+            <select id="order-delivery" name="delivery">
+                <option value="">Любая</option>
+                {% for value, label in delivery_choices %}
+                    <option value="{{ value }}" {% if filters.delivery == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="order-payment">Оплата</label>
+            <select id="order-payment" name="payment">
+                <option value="">Любая</option>
+                {% for value, label in payment_choices %}
+                    <option value="{{ value }}" {% if filters.payment == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="order-payment-status">Статус оплаты</label>
+            <select id="order-payment-status" name="payment_status">
+                <option value="">Любой</option>
+                {% for value, label in payment_status_choices %}
+                    <option value="{{ value }}" {% if filters.payment_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="order-date-from">Дата от</label>
+            <input id="order-date-from" type="date" name="date_from" value="{{ filters.date_from }}">
+        </div>
+        <div class="filter-field">
+            <label for="order-date-to">Дата до</label>
+            <input id="order-date-to" type="date" name="date_to" value="{{ filters.date_to }}">
+        </div>
+        <div class="filter-field">
+            <label for="order-sort">Сортировка</label>
+            <select id="order-sort" name="sort">
+                <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+                <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Сначала старые</option>
+                <option value="status" {% if filters.sort == 'status' %}selected{% endif %}>По статусу</option>
+                <option value="customer" {% if filters.sort == 'customer' %}selected{% endif %}>По покупателю</option>
+            </select>
+        </div>
+    </div>
+    <div class="dashboard-filter-actions">
+        <button class="btn btn-dark" type="submit">Применить</button>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:order_list' %}">Сбросить</a>
+        <span class="dashboard-results-count">Найдено: {{ orders|length }}</span>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table bg-white dashboard-table">
+    <thead><tr><th>№</th><th>Покупатель</th><th>Телефон</th><th>Доставка</th><th>Оплата</th><th>Статус оплаты</th><th>Статус</th><th>Дата</th><th></th></tr></thead>
+    <tbody>
+    {% for order in orders %}
+        <tr>
+            <td>{{ order.id }}</td>
+            <td>{{ order.first_name }} {{ order.last_name }}</td>
+            <td>{{ order.phone }}</td>
+            <td>{{ order.get_delivery_method_display }}</td>
+            <td>{{ order.get_payment_method_display }}</td>
+            <td>{{ order.get_payment_status_display }}</td>
+            <td>{{ order.get_status_display }}</td>
+            <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+            <td><a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:order_update' order.id %}">Открыть</a></td>
+        </tr>
+    {% empty %}<tr><td colspan="9">Заказы не найдены.</td></tr>{% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

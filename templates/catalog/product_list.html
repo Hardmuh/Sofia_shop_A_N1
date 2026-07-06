@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Каталог — София{% endblock %}
+{% block content %}
+<section class="catalog-intro">
+    <div class="container">
+        <div class="catalog-intro-grid">
+            <div>
+                <span class="chapter-label">02 / КАТАЛОГ</span>
+                <h1>{% if category %}{{ category.name }}{% else %}Все продукты{% endif %}</h1>
+            </div>
+            <p>Ищите по названию, выбирайте категорию или задавайте ценовой диапазон.</p>
+        </div>
+    </div>
+</section>
+
+<div class="container catalog-body">
+    <div class="catalog-controls">
+        <form method="get" class="catalog-search-form">
+            <div class="editorial-search">
+                <i class="bi bi-search"></i>
+                <input name="q" value="{{ query }}" placeholder="Найти товар">
+            </div>
+            <div class="price-filter-group">
+                <input name="min_price" value="{{ min_price }}" inputmode="decimal" placeholder="Цена от">
+                <input name="max_price" value="{{ max_price }}" inputmode="decimal" placeholder="Цена до">
+            </div>
+            <select name="sort">
+                <option value="new" {% if sort == "new" %}selected{% endif %}>Сначала новые</option>
+                <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Цена по возрастанию</option>
+                <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Цена по убыванию</option>
+                <option value="name" {% if sort == "name" %}selected{% endif %}>По названию</option>
+            </select>
+            <button>Применить</button>
+        </form>
+
+        <div class="catalog-tabs">
+            <a class="{% if not category %}active{% endif %}" href="{% url 'catalog:product_list' %}">Все</a>
+            {% for item in categories %}
+                <a class="{% if category == item %}active{% endif %}" href="{{ item.get_absolute_url }}">{{ item.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4">
+        {% for product in page_obj %}
+            {% include "includes/product_card.html" %}
+        {% empty %}
+            <div class="col-12"><div class="empty-state">По вашему запросу ничего не найдено.</div></div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="editorial-pagination">
+            {% if page_obj.has_previous %}
+                <a href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Назад</a>
+            {% endif %}
+            <span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">Вперёд</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

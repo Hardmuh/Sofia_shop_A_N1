@@ -1,0 +1,64 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Категории — панель{% endblock %}
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
+    <div>
+        <h1 class="mb-1">Категории</h1>
+        <p class="dashboard-muted mb-0">Поиск категорий, фильтр активности и сортировка.</p>
+    </div>
+    <a class="btn btn-success" href="{% url 'dashboard:category_create' %}">Добавить категорию</a>
+</div>
+
+<form class="dashboard-filter-panel" method="get">
+    <div class="dashboard-filter-grid dashboard-filter-grid-categories">
+        <div class="filter-field filter-field-wide">
+            <label for="category-q">Поиск</label>
+            <input id="category-q" type="search" name="q" value="{{ filters.q }}" placeholder="Название или slug">
+        </div>
+        <div class="filter-field">
+            <label for="category-status">Статус</label>
+            <select id="category-status" name="status">
+                <option value="">Все</option>
+                <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Активные</option>
+                <option value="inactive" {% if filters.status == 'inactive' %}selected{% endif %}>Скрытые</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="category-sort">Сортировка</label>
+            <select id="category-sort" name="sort">
+                <option value="default" {% if filters.sort == 'default' %}selected{% endif %}>По порядку</option>
+                <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>Название А—Я</option>
+                <option value="name_desc" {% if filters.sort == 'name_desc' %}selected{% endif %}>Название Я—А</option>
+                <option value="active_first" {% if filters.sort == 'active_first' %}selected{% endif %}>Активные сверху</option>
+                <option value="inactive_first" {% if filters.sort == 'inactive_first' %}selected{% endif %}>Скрытые сверху</option>
+            </select>
+        </div>
+    </div>
+    <div class="dashboard-filter-actions">
+        <button class="btn btn-dark" type="submit">Применить</button>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:category_list' %}">Сбросить</a>
+        <span class="dashboard-results-count">Найдено: {{ categories|length }}</span>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table bg-white align-middle dashboard-table">
+    <thead><tr><th>Фото</th><th>Название</th><th>Slug</th><th>Порядок</th><th>Активна</th><th></th></tr></thead>
+    <tbody>
+    {% for category in categories %}
+        <tr>
+            <td>{% if category.image %}<img src="{{ category.image.url }}" alt="{{ category.name }}" style="width:64px;height:50px;object-fit:cover;border-radius:8px">{% else %}—{% endif %}</td>
+            <td>{{ category.name }}</td>
+            <td>{{ category.slug }}</td>
+            <td>{{ category.sort_order }}</td>
+            <td>{{ category.is_active|yesno:"Да,Нет" }}</td>
+            <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:category_update' category.id %}">Изменить</a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'dashboard:category_delete' category.id %}">Удалить</a>
+            </td>
+        </tr>
+    {% empty %}<tr><td colspan="6">Категории не найдены.</td></tr>{% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

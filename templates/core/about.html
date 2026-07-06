@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}История — София{% endblock %}
+{% block content %}
+<section class="about-story-hero">
+    <div class="container">
+        <div class="about-story-hero__grid">
+            <div class="about-story-hero__content">
+                <span class="chapter-label">03 / История</span>
+                <h1>История магазина «София»</h1>
+                <p class="about-story-hero__lead">
+                    «София» — это продуктовый магазин, который задуман как спокойное и понятное место для ежедневных покупок.
+                    Мы хотели уйти от перегруженных витрин и сделать сайт, где продукты легко выбрать, сравнить и заказать.
+                </p>
+                <div class="about-story-hero__actions">
+                    <a href="{% url 'catalog:product_list' %}" class="dark-pill">Перейти в каталог</a>
+                    <a href="{% url 'core:promotions' %}" class="text-link">Сезонные цены</a>
+                </div>
+            </div>
+
+            <aside class="about-story-card">
+                <span class="about-story-card__label">Главная идея</span>
+                <h2>Продукты без лишнего шума</h2>
+                <p>
+                    Аккуратный каталог, понятные категории, быстрый поиск, удобная корзина и оформление заказа
+                    без лишних шагов.
+                </p>
+                <div class="about-story-card__facts">
+                    <div><strong>10+</strong><span>категорий</span></div>
+                    <div><strong>24/7</strong><span>онлайн-заказ</span></div>
+                    <div><strong>2</strong><span>варианта доставки</span></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<section class="about-story-section">
+    <div class="container">
+        <div class="about-story-intro">
+            <span class="chapter-label">Как всё началось</span>
+            <h2>Мы начали с простой мысли: продукты должны покупаться легко.</h2>
+            <p>
+                В повседневных покупках человеку не нужен сложный интерфейс. Ему важно быстро понять,
+                что есть в наличии, сколько это стоит, подходит ли доставка и можно ли оформить заказ без путаницы.
+                Поэтому основой проекта стала не просто красивая витрина, а удобный путь покупателя от первой страницы
+                до подтверждения заказа.
+            </p>
+        </div>
+
+        <div class="about-story-split">
+            <article>
+                <h3>Что мы хотели исправить</h3>
+                <p>
+                    Многие продуктовые сайты выглядят перегруженно: слишком много случайных блоков, разные карточки,
+                    мелкие цены и непонятные фильтры. В «Софии» мы сделали упор на спокойную структуру: сначала поиск
+                    и категории, затем понятная карточка товара, корзина и оформление.
+                </p>
+            </article>
+            <article>
+                <h3>Каким должен быть магазин</h3>
+                <p>
+                    Магазин должен быть тёплым, аккуратным и честным. Покупатель сразу видит цену, остаток,
+                    описание товара и может выбрать удобный способ получения: самовывоз или доставку курьером.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="about-story-roadmap">
+    <div class="container">
+        <div class="about-story-roadmap__head">
+            <span class="chapter-label">Путь проекта</span>
+            <h2>От идеи до готового магазина</h2>
+        </div>
+
+        <div class="about-story-steps">
+            <div class="about-story-step">
+                <div class="about-story-step__num">01</div>
+                <div>
+                    <h3>Идея и стиль</h3>
+                    <p>Сначала появилась концепция спокойного продуктового дома: мягкие цвета, чистые отступы, крупные заголовки и минимум визуального шума.</p>
+                </div>
+            </div>
+            <div class="about-story-step">
+                <div class="about-story-step__num">02</div>
+                <div>
+                    <h3>Каталог и поиск</h3>
+                    <p>Затем был собран каталог с категориями, поиском, фильтрами по цене и карточками товаров в едином стиле.</p>
+                </div>
+            </div>
+            <div class="about-story-step">
+                <div class="about-story-step__num">03</div>
+                <div>
+                    <h3>Корзина и заказ</h3>
+                    <p>Корзина получила удобные кнопки изменения количества, а оформление заказа — доставку, адрес для курьера и выбор оплаты.</p>
+                </div>
+            </div>
+            <div class="about-story-step">
+                <div class="about-story-step__num">04</div>
+                <div>
+                    <h3>Личный кабинет</h3>
+                    <p>Профиль, данные пользователя и история заказов собраны в одном месте, чтобы покупатель мог быстро вернуться к своим покупкам.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="about-story-values">
+    <div class="container">
+        <div class="about-story-values__grid">
+            <article>
+                <i class="bi bi-basket2"></i>
+                <h3>Понятные покупки</h3>
+                <p>Каждый товар должен быть легко найти, открыть и добавить в корзину без лишних действий.</p>
+            </article>
+            <article>
+                <i class="bi bi-truck"></i>
+                <h3>Удобное получение</h3>
+                <p>Покупатель выбирает самовывоз или курьера, а адрес нужен только тогда, когда он действительно требуется.</p>
+            </article>
+            <article>
+                <i class="bi bi-shield-check"></i>
+                <h3>Аккуратный сервис</h3>
+                <p>Статусы заказа, история покупок и данные профиля должны быть понятны и покупателю, и администратору.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="about-story-final">
+    <div class="container">
+        <div class="about-story-final__card">
+            <span class="chapter-label">Итог</span>
+            <h2>«София» — это не просто каталог продуктов, а понятный путь от выбора до заказа.</h2>
+            <p>
+                Мы сделали страницу, каталог, корзину и личный кабинет в одном спокойном стиле, чтобы сайт выглядел цельно
+                и не отвлекал от главного — удобной покупки свежих продуктов.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

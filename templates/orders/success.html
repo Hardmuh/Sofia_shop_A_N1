@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Заказ принят — София{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="card border-0 shadow-sm mx-auto" style="max-width: 650px">
+        <div class="card-body p-5">
+            <h1>Спасибо за заказ!</h1>
+            <p class="lead">Заказ №{{ order.id }} успешно создан.</p>
+            <p>Статус: {{ order.get_status_display }}</p>
+            <p>Доставка: {{ order.get_delivery_method_display }}{% if order.address %}, {{ order.address }}{% endif %}</p>
+            <p>Оплата: {{ order.get_payment_method_display }}</p>
+            <a class="btn btn-success" href="{% url 'orders:history' %}">Мои заказы</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

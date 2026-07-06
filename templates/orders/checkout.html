@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Оформление заказа — София{% endblock %}
+{% block content %}
+<section class="checkout-hero">
+    <div class="container">
+        <span class="chapter-label">ФИНАЛЬНЫЙ ШАГ</span>
+        <h1>Оформление заказа</h1>
+        <p>Проверьте контакты, выберите способ получения, способ оплаты и подтвердите заказ.</p>
+    </div>
+</section>
+
+<section class="container checkout-page">
+    <div class="checkout-grid">
+        <div class="checkout-card">
+            {% if cart|length %}
+            <form method="post" class="editorial-form checkout-form">
+                {% csrf_token %}
+
+                <div class="checkout-section-title">
+                    <span>01</span>
+                    <h2>Контакты</h2>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">{{ form.first_name.label_tag }}{{ form.first_name }}{{ form.first_name.errors }}</div>
+                    <div class="col-md-6">{{ form.last_name.label_tag }}{{ form.last_name }}{{ form.last_name.errors }}</div>
+                    <div class="col-md-6">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+                    <div class="col-md-6">{{ form.phone.label_tag }}{{ form.phone }}{{ form.phone.errors }}</div>
+                </div>
+
+                <div class="checkout-section-title mt-4">
+                    <span>02</span>
+                    <h2>Доставка</h2>
+                </div>
+                <div class="delivery-choice-grid">
+                    {% for radio in form.delivery_method %}
+                        <label class="delivery-choice-card">
+                            {{ radio.tag }}
+                            <span class="delivery-icon">
+                                {% if forloop.first %}<i class="bi bi-shop"></i>{% else %}<i class="bi bi-truck"></i>{% endif %}
+                            </span>
+                            <strong>{{ radio.choice_label }}</strong>
+                            <small>{% if forloop.first %}Заберите заказ в магазине в удобное время.{% else %}Курьер привезёт заказ по указанному адресу.{% endif %}</small>
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form.delivery_method.errors }}
+
+                <div class="address-panel mt-3" data-address-wrapper>
+                    {{ form.address.label_tag }}
+                    {{ form.address }}
+                    <small>Адрес требуется только при доставке курьером.</small>
+                    {{ form.address.errors }}
+                </div>
+
+                <div class="checkout-section-title mt-4">
+                    <span>03</span>
+                    <h2>Оплата</h2>
+                </div>
+                <div class="payment-choice-grid">
+                    {% for radio in form.payment_method %}
+                        <label class="delivery-choice-card payment-choice-card">
+                            {{ radio.tag }}
+                            <span class="delivery-icon payment-icon">
+                                {% if forloop.first %}
+                                    <i class="bi bi-credit-card"></i>
+                                {% elif radio.choice_label == "Наличными" %}
+                                    <i class="bi bi-cash-coin"></i>
+                                {% else %}
+                                    <i class="bi bi-phone"></i>
+                                {% endif %}
+                            </span>
+                            <strong>{{ radio.choice_label }}</strong>
+                            <small>
+                                {% if forloop.first %}
+                                    После подтверждения заказа откроется безопасная страница оплаты ЮKassa.
+                                {% elif radio.choice_label == "Наличными" %}
+                                    Оплата наличными при получении заказа.
+                                {% else %}
+                                    Перевод по СБП после подтверждения заказа.
+                                {% endif %}
+                            </small>
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form.payment_method.errors }}
+
+                <div class="checkout-section-title mt-4">
+                    <span>04</span>
+                    <h2>Комментарий</h2>
+                </div>
+                {{ form.comment.label_tag }}
+                {{ form.comment }}
+                {{ form.comment.errors }}
+
+                <button class="checkout-submit">Подтвердить заказ <i class="bi bi-arrow-right"></i></button>
+            </form>
+            {% else %}
+                <div class="checkout-section-title">
+                    <span><i class="bi bi-check2"></i></span>
+                    <h2>Заказ принят</h2>
+                </div>
+                <p class="text-secondary mb-0">Корзина очищена. Подробности заказа показаны в модальном окне, а также доступны в истории заказов.</p>
+            {% endif %}
+        </div>
+
+        <aside class="checkout-summary">
+            <span>ВАШ ЗАКАЗ</span>
+            {% for item in cart %}
+                <div class="checkout-summary-line">
+                    <div>
+                        <strong>{{ item.product.name }}</strong>
+                        <small>{{ item.quantity }} × {{ item.price }} €</small>
+                    </div>
+                    <b>{{ item.total_price }} €</b>
+                </div>
+            {% empty %}
+                <div class="checkout-summary-empty">Заказ уже оформлен. Подробности показаны в окне ниже.</div>
+            {% endfor %}
+            <div class="checkout-summary-total">
+                <span>Итого</span>
+                <strong>{{ cart.get_total_price }} €</strong>
+            </div>
+        </aside>
+    </div>
+</section>
+
+{% if recent_order %}
+<div class="modal fade checkout-success-modal" id="checkoutSuccessModal" tabindex="-1" aria-labelledby="checkoutSuccessModalLabel" aria-hidden="true" data-show-checkout-success="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="success-modal-icon"><i class="bi bi-check2"></i></div>
+                <span class="success-modal-kicker">ЗАКАЗ ОФОРМЛЕН</span>
+                <h2 id="checkoutSuccessModalLabel">Спасибо за заказ №{{ recent_order.id }}</h2>
+                <p>Мы приняли заказ и скоро начнём его обработку.</p>
+                <div class="success-modal-details">
+                    <div><span>Доставка</span><strong>{{ recent_order.get_delivery_method_display }}</strong></div>
+                    <div><span>Оплата</span><strong>{{ recent_order.get_payment_method_display }}</strong></div>
+                    <div><span>Статус оплаты</span><strong>{{ recent_order.get_payment_status_display }}</strong></div>
+                    <div><span>Статус заказа</span><strong>{{ recent_order.get_status_display }}</strong></div>
+                    <div><span>Сумма</span><strong>{{ recent_order.get_total_price }} €</strong></div>
+                </div>
+                {% if recent_order.address %}<p class="success-modal-address">Адрес: {{ recent_order.address }}</p>{% endif %}
+                <div class="success-modal-actions">
+                    {% if recent_order.can_pay_online %}
+                        <a class="solid-button" href="{{ recent_order.payment_confirmation_url }}">Оплатить заказ</a>
+                    {% else %}
+                        <a class="solid-button" href="{% url 'orders:history' %}">История заказов</a>
+                    {% endif %}
+                    <a class="text-arrow" href="{% url 'catalog:product_list' %}">Вернуться в каталог <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

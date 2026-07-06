@@ -1,0 +1,42 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Заказ №{{ order.id }}{% endblock %}
+{% block dashboard_content %}
+<h1>Заказ №{{ order.id }}</h1>
+<div class="row g-4 mt-2">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm"><div class="card-body">
+            <h2 class="h5">Покупатель</h2>
+            <p>
+                {{ order.first_name }} {{ order.last_name }}<br>
+                {{ order.email }}<br>
+                {{ order.phone }}<br>
+                <strong>Доставка:</strong> {{ order.get_delivery_method_display }}<br>
+                <strong>Оплата:</strong> {{ order.get_payment_method_display }}<br>
+                <strong>Статус оплаты:</strong> {{ order.get_payment_status_display }}<br>
+                {% if order.yookassa_payment_id %}<strong>ID ЮKassa:</strong> {{ order.yookassa_payment_id }}<br>{% endif %}
+                {% if order.payment_confirmation_url and order.payment_status == "waiting" %}<a href="{{ order.payment_confirmation_url }}" target="_blank">Ссылка на оплату</a><br>{% endif %}
+                {% if order.paid_at %}<strong>Оплачен:</strong> {{ order.paid_at|date:"d.m.Y H:i" }}<br>{% endif %}
+                {% if order.address %}<strong>Адрес:</strong> {{ order.address }}{% endif %}
+            </p>
+            {% if order.comment %}<p><strong>Комментарий:</strong> {{ order.comment }}</p>{% endif %}
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button class="btn btn-success">Обновить статус</button>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm"><div class="card-body">
+            <h2 class="h5">Состав заказа</h2>
+            {% for item in order.items.all %}
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                    <span>{{ item.get_cost }} €</span>
+                </div>
+            {% endfor %}
+            <div class="fw-bold fs-5 mt-3">Итого: {{ order.get_total_price }} €</div>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

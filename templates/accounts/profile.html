@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет — София{% endblock %}
+{% block content %}
+<section class="profile-editorial-header">
+    <div class="container">
+        <span class="chapter-label">ВАШ ПРОФИЛЬ</span>
+        <div class="profile-title-row">
+            <h1>{{ user.first_name|default:user.username }}</h1>
+            <span class="profile-title-note">Личная информация, заказы и безопасность аккаунта</span>
+        </div>
+    </div>
+</section>
+
+<section class="container profile-editorial-content">
+    <div class="profile-editorial-grid profile-tabs-layout">
+        <aside class="profile-summary-card">
+            <div class="profile-monogram">{{ user.username|first|upper }}</div>
+            <strong>{{ user.get_full_name|default:user.username }}</strong>
+            <p>{{ user.email|default:"Email не указан" }}</p>
+            <p>{{ user.profile.phone|default:"Телефон не указан" }}</p>
+            <p>{{ user.profile.address|default:"Адрес не указан" }}</p>
+        </aside>
+
+        <div class="profile-tabs-card">
+            <ul class="profile-tabs-nav nav" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if active_tab == 'personal' %}active{% endif %}" id="personal-tab"
+                            data-bs-toggle="tab" data-bs-target="#personal-panel" type="button"
+                            role="tab" aria-controls="personal-panel" aria-selected="{% if active_tab == 'personal' %}true{% else %}false{% endif %}">
+                        Личная информация
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if active_tab == 'orders' %}active{% endif %}" id="orders-tab"
+                            data-bs-toggle="tab" data-bs-target="#orders-panel" type="button"
+                            role="tab" aria-controls="orders-panel" aria-selected="{% if active_tab == 'orders' %}true{% else %}false{% endif %}">
+                        Заказы
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if active_tab == 'security' %}active{% endif %}" id="security-tab"
+                            data-bs-toggle="tab" data-bs-target="#security-panel" type="button"
+                            role="tab" aria-controls="security-panel" aria-selected="{% if active_tab == 'security' %}true{% else %}false{% endif %}">
+                        Безопасность
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content profile-tabs-content">
+                <div class="tab-pane fade {% if active_tab == 'personal' %}show active{% endif %}" id="personal-panel" role="tabpanel" aria-labelledby="personal-tab" tabindex="0">
+                    <div class="profile-tab-heading">
+                        <h2>Личные данные</h2>
+                        <p>Здесь можно обновить имя, контакты, адрес и аватар профиля.</p>
+                    </div>
+                    <form method="post" enctype="multipart/form-data" class="editorial-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="personal">
+                        <div class="row">
+                            <div class="col-md-6">{{ user_form.as_p }}</div>
+                            <div class="col-md-6">{{ profile_form.as_p }}</div>
+                        </div>
+                        <button>Сохранить изменения</button>
+                    </form>
+                </div>
+
+                <div class="tab-pane fade {% if active_tab == 'orders' %}show active{% endif %}" id="orders-panel" role="tabpanel" aria-labelledby="orders-tab" tabindex="0">
+                    <div class="profile-tab-heading">
+                        <h2>История заказов</h2>
+                        <p>Последние оформленные заказы и их текущие статусы.</p>
+                    </div>
+
+                    {% if orders %}
+                        <div class="profile-orders-list">
+                            {% for order in orders %}
+                                <article class="profile-order-card">
+                                    <div>
+                                        <strong>Заказ №{{ order.id }}</strong>
+                                        <span>{{ order.created_at|date:"d.m.Y H:i" }}</span>
+                                    </div>
+                                    <div>
+                                        <span>{{ order.get_status_display }}</span>
+                                        <span>{{ order.get_delivery_method_display }}</span>
+                                        <span>{{ order.get_payment_method_display }}</span>
+                                        <span>{{ order.get_payment_status_display }}</span>
+                                    </div>
+                                    <div class="profile-order-total">{{ order.get_total_price }} ₽</div>
+                                    {% if order.can_pay_online %}<a class="btn btn-sm btn-dark mt-2" href="{{ order.payment_confirmation_url }}">Оплатить</a>{% endif %}
+                                    <details>
+                                        <summary>Состав заказа</summary>
+                                        <ul>
+                                            {% for item in order.items.all %}
+                                                <li>{{ item.product.name }} × {{ item.quantity }} — {{ item.get_cost }} ₽</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </details>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="profile-empty-state">
+                            <h3>Заказов пока нет</h3>
+                            <p>Когда вы оформите первый заказ, он появится в этой вкладке.</p>
+                            <a href="{% url 'catalog:product_list' %}">Перейти в каталог</a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="tab-pane fade {% if active_tab == 'security' %}show active{% endif %}" id="security-panel" role="tabpanel" aria-labelledby="security-tab" tabindex="0">
+                    <div class="profile-tab-heading">
+                        <h2>Безопасность</h2>
+                        <p>Здесь можно сменить пароль от личного кабинета.</p>
+                    </div>
+                    <form method="post" class="editorial-form profile-security-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="security">
+                        {{ password_form.as_p }}
+                        <button>Обновить пароль</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

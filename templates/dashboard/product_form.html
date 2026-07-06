@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block dashboard_content %}
+<h1 class="mb-4">{{ title }}</h1>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Основная информация</h2>
+            {% if form.instance.main_image %}
+                <div class="dashboard-current-preview mb-3">
+                    <span>Текущее главное фото</span>
+                    <img src="{{ form.instance.main_image.url }}" alt="{{ form.instance.name }}">
+                </div>
+            {% endif %}
+            {{ form.as_p }}
+        </div>
+    </div>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h4">Дополнительные фотографии</h2>
+            {{ formset.management_form }}
+            {% for image_form in formset %}
+                <div class="border rounded p-3 mb-3 dashboard-gallery-form">
+                    {% if image_form.instance.image %}
+                        <div class="dashboard-current-preview mb-3">
+                            <span>Загруженное фото</span>
+                            <img src="{{ image_form.instance.image.url }}" alt="{{ image_form.instance.alt_text }}">
+                        </div>
+                    {% endif %}
+                    {{ image_form.as_p }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    <button class="btn btn-success">Сохранить</button>
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard:product_list' %}">Отмена</a>
+</form>
+{% endblock %}

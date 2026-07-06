@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="editorial-dashboard">
+    <aside class="editorial-sidebar">
+        <div class="sidebar-title">SOFIA / ADMIN</div>
+        <a href="{% url 'dashboard:index' %}">Обзор</a>
+        <a href="{% url 'dashboard:product_list' %}">Товары</a>
+        <a href="{% url 'dashboard:category_list' %}">Категории</a>
+        <a href="{% url 'dashboard:order_list' %}">Заказы</a>
+        <a href="{% url 'core:home' %}">Вернуться на сайт</a>
+    </aside>
+    <section class="editorial-dashboard-content">
+        {% block dashboard_content %}{% endblock %}
+    </section>
+</div>
+{% endblock %}

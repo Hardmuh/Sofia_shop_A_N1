@@ -1,0 +1,27 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Панель управления{% endblock %}
+{% block dashboard_content %}
+<h1 class="mb-4">Панель управления</h1>
+<div class="row row-cols-1 row-cols-md-4 g-3 mb-5">
+    <div class="col"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Товары</div><div class="display-6">{{ product_count }}</div></div></div></div>
+    <div class="col"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Категории</div><div class="display-6">{{ category_count }}</div></div></div></div>
+    <div class="col"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Заказы</div><div class="display-6">{{ order_count }}</div></div></div></div>
+    <div class="col"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Пользователи</div><div class="display-6">{{ user_count }}</div></div></div></div>
+</div>
+<h2 class="h4">Последние заказы</h2>
+<div class="table-responsive">
+<table class="table bg-white">
+    <thead><tr><th>№</th><th>Покупатель</th><th>Статус</th><th>Дата</th></tr></thead>
+    <tbody>
+    {% for order in latest_orders %}
+        <tr>
+            <td><a href="{% url 'dashboard:order_update' order.id %}">{{ order.id }}</a></td>
+            <td>{{ order.first_name }} {{ order.last_name }}</td>
+            <td>{{ order.get_status_display }}</td>
+            <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+    {% empty %}<tr><td colspan="4">Заказов пока нет.</td></tr>{% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}
